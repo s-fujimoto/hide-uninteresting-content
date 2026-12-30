@@ -1,0 +1,16 @@
+/* ホームと登録チャンネルのショート (棚・単体の動画) */
+ytd-browse:is([page-subtype="home"], [page-subtype="subscriptions"])
+  :is(
+    ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts]),
+    ytd-rich-section-renderer:has(a[href^="/shorts/"]):not(:has(a[href^="/watch"])),
+    ytd-rich-item-renderer:has(a[href^="/shorts/"]),
+    ytd-reel-shelf-renderer
+  ) {
+  display: none !important;
+}
+
+/* 「関連が強い」セクション (youtube.js が印を付ける) */
+ytd-browse:is([page-subtype="home"], [page-subtype="subscriptions"])
+  ytd-rich-section-renderer[data-xhr-hidden="true"] {
+  display: none !important;
+}

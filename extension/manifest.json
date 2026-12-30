@@ -1,13 +1,19 @@
 {
   "manifest_version": 3,
   "name": "興味ないコンテンツ非表示",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Web サイトのおすすめなど、興味のないコンテンツを非表示にします。",
   "content_scripts": [
     {
       "matches": ["https://x.com/*", "https://twitter.com/*"],
       "js": ["content.js"],
       "css": ["content.css"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "js": ["youtube.js"],
+      "css": ["youtube.css"],
       "run_at": "document_start"
     }
   ]
