@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "X おすすめ非表示",
+  "name": "興味ないコンテンツ非表示",
   "version": "1.0.0",
-  "description": "X (Twitter) のホームの「おすすめ」タブとおすすめユーザー欄を非表示にし、「フォロー中」を表示します。",
+  "description": "Web サイトのおすすめなど、興味のないコンテンツを非表示にします。",
   "content_scripts": [
     {
       "matches": ["https://x.com/*", "https://twitter.com/*"],
