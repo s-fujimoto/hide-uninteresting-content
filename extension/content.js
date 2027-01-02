@@ -1,34 +1,65 @@
 (() => {
   const FOR_YOU_LABELS = ["おすすめ", "For you"];
+  const WHO_TO_FOLLOW_LABELS = ["おすすめユーザー", "Who to follow", "You might like"];
 
-  const findHomeTabs = () => {
-    const column = document.querySelector('[data-testid="primaryColumn"]');
-    if (!column) return [];
-    return [...column.querySelectorAll('[role="tablist"] [role="tab"]')];
+  const setHidden = (el, hidden) => {
+    if (hidden) {
+      if (el.dataset.xhrHidden !== "true") el.dataset.xhrHidden = "true";
+    } else if (el.dataset.xhrHidden) {
+      delete el.dataset.xhrHidden;
+    }
   };
 
-  const apply = () => {
+  const findHomeTabs = () => {
+    const tabs = [...document.querySelectorAll('main [role="tablist"] [role="tab"]')];
+    // 新画面は data-pinned-timeline、旧画面はタブの文字で見分ける
+    const forYou =
+      tabs.find((t) => t.dataset.pinnedTimeline === "for-you") ||
+      tabs.find((t) => FOR_YOU_LABELS.includes(t.innerText.trim()));
+    if (!forYou) return {};
+
+    const siblings = tabs.filter(
+      (t) => t !== forYou && t.closest('[role="tablist"]') === forYou.closest('[role="tablist"]')
+    );
+    const following =
+      siblings.find((t) => t.dataset.pinnedTimeline === "following") || siblings[0];
+    return { forYou, following };
+  };
+
+  // 新画面の右サイドバー。旧画面の欄は content.css だけで隠す
+  const hideWhoToFollow = () => {
+    for (const section of document.querySelectorAll("aside section")) {
+      const isWhoToFollow = [...section.querySelectorAll("h2")].some(
+        (h) =>
+          h.closest("section") === section &&
+          WHO_TO_FOLLOW_LABELS.includes(h.textContent.trim())
+      );
+      setHidden(section, isWhoToFollow);
+    }
+  };
+
+  const hideForYou = () => {
     const root = document.documentElement;
-    if (location.pathname !== "/home") {
+    const { forYou, following } = location.pathname === "/home" ? findHomeTabs() : {};
+    if (!forYou) {
       root.removeAttribute("data-xhr-foryou");
       return;
     }
 
-    const tabs = findHomeTabs();
-    const forYou = tabs.find((t) => FOR_YOU_LABELS.includes(t.innerText.trim()));
-    if (!forYou) return;
+    // 外枠 (role=presentation) があれば、それごと隠す
+    setHidden(forYou.closest('[role="presentation"]') || forYou, true);
 
-    // タブ本体の外枠 (role=presentation) ごと隠す
-    const wrapper = forYou.closest('[role="presentation"]') || forYou;
-    if (wrapper.dataset.xhrHidden !== "true") wrapper.dataset.xhrHidden = "true";
-
-    if (forYou.getAttribute("aria-selected") === "true") {
+    if (following && forYou.getAttribute("aria-selected") === "true") {
       root.setAttribute("data-xhr-foryou", "true");
-      const following = tabs.find((t) => t !== forYou);
-      if (following) following.click();
+      following.click();
     } else {
       root.removeAttribute("data-xhr-foryou");
     }
+  };
+
+  const apply = () => {
+    hideWhoToFollow();
+    hideForYou();
   };
 
   let scheduled = false;
